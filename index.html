@@ -436,34 +436,14 @@ a.iq-i:active { transform: scale(.99); }
       <g clip-path="url(#avc)"><ellipse cx="50" cy="86" rx="28" ry="24" fill="#fff"/></g>
     </svg>
     <form id="f-signin" novalidate>
-
-  <div class="si-pill" style="top:calc(var(--u)*(907))">
-    <input id="si-user" type="email" placeholder="E-mail"
-      aria-label="E-mail" autocomplete="email"
-      autocapitalize="none" spellcheck="false" maxlength="120">
+      <div class="si-pill" style="top:calc(var(--u)*(907))"><input id="si-user" type="text" placeholder="Username" aria-label="Username" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="80"></div>
+      <div class="si-pill" style="top:calc(var(--u)*(1073))"><input id="si-pass" type="password" placeholder="Password" aria-label="Password" autocomplete="current-password" maxlength="128"></div>
+      <button class="remember" id="remember" type="button" aria-pressed="true"><svg aria-hidden="true"><use href="#i-check-ring"/></svg><span>Remember Me</span></button>
+      <button class="btn out" type="submit" data-fit="btn" style="--fs:calc(var(--u)*(54));left:calc(var(--u)*(288));top:calc(var(--u)*(1413));width:calc(var(--u)*(513));height:calc(var(--u)*(113))">Sign in</button>
+    </form>
+    <p class="forgot"><a href="#forgot-password">Forgot Password?</a></p>
   </div>
-
-  <div class="si-pill" style="top:calc(var(--u)*(1073))">
-    <input id="si-pass" type="password" placeholder="Password"
-      aria-label="Password" autocomplete="current-password" maxlength="128">
-  </div>
-
-  <button class="remember" id="remember" type="button" aria-pressed="true">
-    <svg aria-hidden="true"><use href="#i-check-ring"/></svg>
-    <span>Remember Me</span>
-  </button>
-
-  <button class="btn out" type="submit" data-fit="btn"
-    style="--fs:calc(var(--u)*(54));left:calc(var(--u)*(288));top:calc(var(--u)*(1413));width:calc(var(--u)*(513));height:calc(var(--u)*(113))">
-    Sign in
-  </button>
-
-</form>
-
-<p class="forgot"><a href="#forgot-password">Forgot Password?</a></p>
 </main>
-
-
 
 <!-- 4 Forgot password -->
 <main class="scr" id="s-forgot" data-route="forgot-password" aria-label="Forgot password" hidden>
@@ -809,28 +789,9 @@ a.iq-i:active { transform: scale(.99); }
   <p class="rotate-hint">Turn your phone upright to use the app.</p>
 </div><!-- /stage -->
 
-
-  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-  <script>
+<script>
 (function () {
   'use strict';
-  // Firebase Configuration
-const firebaseConfig = {
-  apiKey: "AIzaSyA7vgGZkPthZWALJ8pfZqtCvYAc5eT0jsw",
-  authDomain: "searchiefs.firebaseapp.com",
-  projectId: "searchiefs",
-  storageBucket: "searchiefs.firebasestorage.app",
-  messagingSenderId: "865129203974",
-  appId: "1:865129203974:web:ed735f41384d4058973687",
-  measurementId: "G-QX80BPKTSH"
-};
-
-firebase.initializeApp(firebaseConfig);
-
-const auth = firebase.auth();
-const db = firebase.firestore();
   var $ = function (id) { return document.getElementById(id); };
   var ROUTES = {
     'welcome': null, 'sign-up': null, 'sign-in': null, 'forgot-password': null, 'verify': null,
@@ -918,47 +879,12 @@ const db = firebase.firestore();
   document.addEventListener('input', function (e) { var f = e.target.closest && e.target.closest('.su-f'); if (f) f.classList.toggle('filled', !!e.target.value); });
   document.addEventListener('change', function (e) { var f = e.target.closest && e.target.closest('.su-f'); if (f) f.classList.toggle('filled', !!e.target.value); });
 
- 
- 
+  /* Forms: every submit moves to the next page of the flow */
+  function go(id, hash) { $(id).addEventListener('submit', function (e) { e.preventDefault(); location.hash = hash; }); }
+  go('f-signup', 'signing-in');
+  go('f-signin', 'signing-in');
+  go('f-forgot', 'verify');
   go('f-verify', 'new-credentials');
-  // Firebase Sign Up
-$('f-signup').addEventListener('submit', async function (e) {
-  e.preventDefault();
-
-  var name = $('su-name').value.trim();
-  var email = $('su-mail').value.trim();
-  var password = $('su-pw').value;
-  var confirmPassword = $('su-pw2').value;
-
-  if (!name || !email || !password || !confirmPassword) {
-    toast('Please complete all fields.');
-    return;
-  }
-
-  if (password !== confirmPassword) {
-    toast('Passwords do not match.');
-    return;
-  }
-
-  try {
-    var result = await auth.createUserWithEmailAndPassword(email, password);
-
-    await result.user.updateProfile({
-      displayName: name
-    });
-
-    await db.collection('users').doc(result.user.uid).set({
-      name: name,
-      email: email
-    });
-
-    toast('Account created successfully!');
-    location.hash = 'sign-in';
-
-  } catch (error) {
-    toast(error.message);
-  }
-});
   go('f-newcred', 'password-updated');
   $('remember').addEventListener('click', function () {
     this.setAttribute('aria-pressed', this.getAttribute('aria-pressed') === 'true' ? 'false' : 'true');
