@@ -1,0 +1,19 @@
+{
+  "name": "SearChiefs Virtual Assistant",
+  "short_name": "SearChiefs",
+  "description": "Your virtual assistant for Arellano University - Juan Sumulong Campus.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F6F6F6",
+  "theme_color": "#5170FF",
+  "icons": [
+    {
+      "src": "./robot-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
