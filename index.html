@@ -1157,12 +1157,42 @@ a.iq-i:active { transform: scale(.99); }
   $('remember').addEventListener('click', function () {
     this.setAttribute('aria-pressed', this.getAttribute('aria-pressed') === 'true' ? 'false' : 'true');
   });
+  /* Enrollment form: e-mailed to the school's inbox through Web3Forms when an access key is set (otherwise demo only) */
+  var ENROLL_KEY = '9b811dc9-3995-4fe3-a7cd-7b711228bd7f';
   $('f-enroll').addEventListener('submit', function (e) {
-    e.preventDefault();
+    e.preventDefault(); if (busy) return;
     var name = $('en-name'), mail = $('en-mail');
     if (!name.value.trim()) { toast('Please type your full name.'); name.focus(); return; }
     if (mail.value.trim() && !/^\S+@\S+\.\S+$/.test(mail.value.trim())) { toast('Please check your e-mail address.'); mail.focus(); return; }
-    location.hash = 'enroll-thanks'; /* demo only: nothing is sent anywhere */
+    var form = this;
+    function done() { form.reset(); syncFields(); location.hash = 'enroll-thanks'; }
+    if (!ENROLL_KEY) { done(); return; } /* demo mode: nothing is sent anywhere */
+    var v = function (id) { return $(id).value.trim() || '-'; }, u = getSession();
+    var data = {
+      access_key: ENROLL_KEY,
+      subject: 'New enrollment: ' + name.value.trim(),
+      from_name: 'SearChiefs App',
+      name: name.value.trim(),
+      'Applicant E-mail': v('en-mail'),
+      'Parent/Guardian': v('en-guardian'),
+      'Parent Phone/E-mail': v('en-contact'),
+      'Full Address': v('en-address'),
+      'Last School Attended': v('en-school'),
+      'Preferred Strand': v('en-strand'),
+      'Signed-in Account': u ? u.email : '-',
+      'Campus': 'Arellano University - Juan Sumulong Campus',
+      'Submitted': new Date().toString()
+    };
+    if (mail.value.trim()) data.email = mail.value.trim();
+    var btn = form.querySelector('button[type=submit]'), label = btn.textContent;
+    busy = true; btn.disabled = true; btn.textContent = 'Sending...';
+    function finish() { busy = false; btn.disabled = false; btn.textContent = label; }
+    fetch('https://api.web3forms.com/submit', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }, body: JSON.stringify(data) })
+      .then(function (r) { return r.json().then(function (j) { return r.ok && j && j.success !== false; }, function () { return r.ok; }); })
+      .then(function (ok) {
+        finish();
+        if (ok) done(); else toast("We couldn't send your form. Please try again.");
+      }, function () { finish(); toast('No internet connection. Please try again.'); });
   });
 
   if (CLOUD) {
