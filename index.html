@@ -1196,20 +1196,170 @@ a.iq-i:active { transform: scale(.99); }
 
   /* SearChiefs chat: a small keyword helper that answers from the school's FAQ */
   var WELCOME = "Welcome to SearChiefs! I'm\nhere to help you with your\ninquiries about Arellano\nUniversity \u2013 Juan Sumulong\nCampus. What would you like\nto know today?";
+  /* ===== SearChiefs answers. Each entry: [ [keyword patterns], answer ]. The entry that matches the most patterns wins; on a tie the earlier one wins. ===== */
+  var CONTACT = "E-mail: info@arellano.edu.ph\nPhone: 8-734-7371 to 79\nMail: 2600 Legarda Street Sampaloc, Manila";
+  var ASK = "I don't have that detail in this app, Chief. Please ask the school directly.\n" + CONTACT;
   var KB = [
-    [/137/, "To request Form 137:\n1. Visit the Registrar's Office.\n2. Fill out the request form.\n3. Submit the required information and valid ID.\n4. Wait for the processing and release schedule."],
-    [/sf\s?10|spf\s?10|\bsf-?10\b/i, "To request SF10/SPF10:\n1. Go to the Registrar's Office.\n2. Complete the SF10 request form.\n3. Provide your student details and purpose.\n4. Claim the document on the scheduled release date."],
-    [/good\s*moral/i, "To get a Good Moral Certificate:\n1. Go to the Guidance Office or Registrar.\n2. Fill out the request form.\n3. Submit the required information.\n4. Claim your Good Moral Certificate on the release date."],
-    [/request\s*letter|letter/i, "To get a request letter:\n1. Visit the Registrar's Office.\n2. State the purpose of your request.\n3. Fill out the request form.\n4. Receive the signed request letter after processing."],
-    [/transfer|honorable|dismissal/i, "To transfer to another school:\n1. Request your transfer credentials from the Registrar.\n2. Secure your clearance and required documents.\n3. Obtain your Honorable Dismissal/Form 137 and other records.\n4. Submit these documents to your new school."],
-    [/enrol|admission|apply|register/i, "Tap Enroll Now on the Home or Courses page to open the enrollment form. After you submit it, the bell shows your enrollment update."],
-    [/course|senior|strand|track|stem|humss|abm|gas|tvl|sports|arts/i, "Senior High has an Academic track (HUMSS, STEM, ABM, GAS), a TVL track (HE, ICT, Industrial Arts) and a Sports and Arts & Design track. Open the Courses tab for the full list."],
-    [/campus|map|where|location|building/i, "AU-JSC has six campuses: Juan Sumulong, Jose Abas Santos, Apolinario Mabini, Andres Bonifacio, Plaridel and Elisa Esguerra. See About, then Campuses or Map."],
-    [/contact|e-?mail|phone|call|number/i, "E-mail: info@arellano.edu.ph. Phone: 8-734-7371 to 79. Mail: 2600 Legarda Street Sampaloc, Manila."],
-    [/history|found|mission|vision|value|hymn|about/i, "You can read the history, mission and vision, core values and hymn under the About tab."]
+    /* ---- small talk ---- */
+    [[/\b(help|menu|options|topics|commands)\b/i, /what (can|do) you (do|help|answer)|ano.*(magagawa|kaya mo)|what can i ask/i],
+      "I can help with:\n\u2022 Form 137, SF10, request letters, Good Moral\n\u2022 Transferring schools\n\u2022 Enrollment and strands\n\u2022 Campuses, contact and school history\n\u2022 Using this app\nJust type your question, Chief!"],
+    [[/who are you\b|what are you\b|your name|sino ka|are you (a |an )?(bot|robot|ai|real|human|person)/i],
+      "I'm SearChiefs, the virtual helper of Arellano University \u2013 Juan Sumulong Campus. I answer common student questions, Chief!"],
+    [[/who (made|created|built|developed|designed) you|your (creator|developer|maker)|gumawa sa iyo/i],
+      "I'm part of the SearChiefs project (@searchiefsgroupfour), made to help AU-JSC students."],
+    [[/how are you|how r u|how('s| is) it going|kumusta ka|musta ka/i],
+      "I'm doing great, Chief! How can I help you today?"],
+    [[/thank|thanks|salamat|\bty\b|tysm/i],
+      "You're welcome, Chief! Ask me anytime."],
+    [[/\b(bye|goodbye|see you|see ya|paalam|ingat)\b/i],
+      "Goodbye, Chief! Come back anytime."],
+    [[/^\s*(ok|okay|okey|sige|noted|got it|alright|nice|cool|great|oks)\W*$/i],
+      "Great! Is there anything else I can help you with?"],
+    [[/stupid|tanga|bobo|useless|walang kwenta|bad bot|sucks/i],
+      "Sorry if I wasn't helpful, Chief. Try asking in other words, or contact the school directly.\n" + CONTACT],
+    [[/tagalog|filipino|english|taglish|speak|language/i],
+      "I read English and a little Taglish, Chief. Ask in whichever you like!"],
+
+    /* ---- documents ---- */
+    [[/137/],
+      "To request Form 137:\n1. Visit the Registrar's Office.\n2. Fill out the request form.\n3. Submit the required information and valid ID.\n4. Wait for the processing and release schedule."],
+    [[/sf\s?-?10|spf\s?-?10|permanent record|\bsf\b/i],
+      "To request SF10/SPF10:\n1. Go to the Registrar's Office.\n2. Complete the SF10 request form.\n3. Provide your student details and purpose.\n4. Claim the document on the scheduled release date."],
+    [[/good\s*moral/i, /\bgmc\b|good moral certificate|moral/i],
+      "To get a Good Moral Certificate:\n1. Go to the Guidance Office or Registrar.\n2. Fill out the request form.\n3. Submit the required information.\n4. Claim your Good Moral Certificate on the release date."],
+    [[/request\s*letter|letter/i],
+      "To get a request letter:\n1. Visit the Registrar's Office.\n2. State the purpose of your request.\n3. Fill out the request form.\n4. Receive the signed request letter after processing."],
+    [[/transfer|honorable|dismissal|lipat.*(school|paaralan)|another school|other school/i],
+      "To transfer to another school:\n1. Request your transfer credentials from the Registrar.\n2. Secure your clearance and required documents.\n3. Obtain your Honorable Dismissal/Form 137 and other records.\n4. Submit these documents to your new school."],
+    [[/138|report\s*card|card\b/i],
+      "For your report card (Form 138), please ask the Registrar's Office.\n" + CONTACT],
+    [[/transcript|\btor\b|diploma|graduation|clearance|certificate|certification|\bcor\b|registration form/i],
+      "For that document, please ask the Registrar's Office. Tell them what you need and what it is for.\n" + CONTACT],
+    [[/how long|processing|release|claim|pick\s?up|ilang araw|kailan.*(ready|makukuha|release)|when.*(ready|release|claim)/i],
+      "The release date is given when you file your request at the Registrar's Office. Processing time can vary, so please ask them when you submit it."],
+    [[/valid id|requirement|requirements|bring|dalhin|kailangan|what.*need/i],
+      "For document requests, bring your valid ID and fill out the request form. The Registrar's Office will tell you if anything else is needed."],
+    [[/shift|change.*(strand|track|course)|palit.*(strand|track)|lipat.*strand/i],
+      "To change your strand, please ask the Registrar's Office or the Guidance Office if it is possible and what to submit.\n" + CONTACT],
+
+    /* ---- enrollment ---- */
+    [[/enrol/i, /requirement|bring|need|kailangan|document|papers|dalhin/i],
+      "In this app you enroll by filling out the enrollment form. For the full list of documents to bring, please ask the Registrar's Office.\n" + CONTACT, true],
+    [[/enrol/i, /form|fill|information|details|info\b|ask|field/i],
+      "The enrollment form asks for:\n\u2022 Full name and e-mail\n\u2022 Parent/guardian name and contact\n\u2022 Full address\n\u2022 Last school attended\n\u2022 Preferred strand\nThen tap Submit.", true],
+    [[/deadline|until when|last day|hanggang kailan|petsa|when.*(enrol|start|classes|opening|begin)|class(es)? start|first day|calendar|school year|enrollment (period|date|schedule)/i],
+      "I don't have dates in this app, Chief. Watch the bell on Home for announcements, or ask the school.\n" + CONTACT],
+    [[/status|update|result|passed|accepted|na-?enrol|am i enrolled|already enrolled|did i pass/i, /enrol|submit|form|application/i],
+      "After you submit the form, check the bell on Home. Your enrollment update appears there once the school sends it.", true],
+    [[/enrol|admission|apply|application|register|mag-?enrol|mag-?apply|how to join|join/i],
+      "Tap Enroll Now on the Home or Courses page to open the enrollment form. Fill in your details, tap Submit, then wait for the announcement. The bell shows your update."],
+    [[/tuition|fees?\b|magkano|how much|price|cost|payment|pay\b|bayad|installment|downpayment|scholar|voucher|discount|financial aid/i],
+      "I don't have fees or scholarship details in this app, Chief. Please ask the school directly.\n" + CONTACT],
+
+    /* ---- strands and courses ---- */
+    [[/which.*(strand|track)|best (strand|track)|choose.*(strand|track)|what (strand|track)|recommend|piliin|alin.*(strand|track)|undecided|not sure what/i],
+      "Pick the strand that fits your interests and the college course you want. Science and math lovers often choose STEM, business-minded students ABM, writing and social studies fans HUMSS, and undecided students GAS. Ask me about any strand!"],
+    [[/\bstem\b|science, tech/i],
+      "STEM means Science, Technology, Engineering and Mathematics. It suits students who plan to take science, engineering, IT or math courses in college."],
+    [[/humss|humanities/i],
+      "HUMSS means Humanities and Social Sciences. It suits students interested in writing, communication, education, law, psychology and social work."],
+    [[/\babm\b|accountancy|business/i],
+      "ABM means Accountancy, Business and Management. It suits students who plan to study business, accounting or management."],
+    [[/\bgas\b|general academic/i],
+      "GAS means General Academic Strand. It mixes subjects from different strands, so it suits students who haven't picked a college course yet."],
+    [[/home\s*econ|\bhe (strand|track)\b|cookery|culinary|cooking/i],
+      "HE means Home Economics, under the TVL track. It builds practical skills, such as cooking and food or hospitality services."],
+    [[/\bict\b|information and comm|computer|programming|\bit (strand|track)\b/i],
+      "ICT means Information and Communications Technology, under the TVL track. It builds computer skills, such as programming and computer systems."],
+    [[/industrial/i],
+      "Industrial Arts is under the TVL track. It builds hands-on technical skills for trade work."],
+    [[/sports?|athlet|\bpe\b/i],
+      "The Sports track is for students who love athletics and want to go into sports, fitness or coaching."],
+    [[/arts?\s*(and|&)\s*design|performing|\barts?\b|design/i],
+      "The Arts and Design track (including Performing Arts) is for creative students into art, design, music, dance or theater."],
+    [[/\btvl\b|technical|vocational/i],
+      "The TVL track has three strands: HE (Home Economics), ICT (Information and Communications Technology) and Industrial Arts."],
+    [[/senior high|grade\s?(11|12)|\bshs\b|\bg(11|12)\b/i],
+      "Senior High School is Grade 11 and Grade 12. Tap the Courses tab to see the tracks and strands."],
+    [[/junior high|\bjhs\b|grade\s?(7|8|9|10)\b|college|elementary|kinder|grade school|masters|law school|nursing/i],
+      "This app focuses on Senior High at AU-JSC. For other levels and programs, please contact the school.\n" + CONTACT],
+    [[/course|strand|track|program|offer|available/i],
+      "Senior High at AU-JSC offers:\n\u2022 Academic: HUMSS, STEM, ABM, GAS\n\u2022 TVL: Home Economics, ICT, Industrial Arts\n\u2022 Sports and Arts & Design\nSee the Courses tab for the full list."],
+
+    /* ---- campuses, map, contact ---- */
+    [[/juan sumulong|\bjsc\b|my campus|this campus|which campus/i],
+      "You're using the Juan Sumulong Campus (AU-JSC). Arellano's other campuses are Jose Abas Santos, Apolinario Mabini, Andres Bonifacio, Plaridel and Elisa Esguerra."],
+    [[/abas|santos|mabini|bonifacio|plaridel|esguerra/i],
+      "That is one of Arellano University's six campuses. Open About, then Campuses, to see them all."],
+    [[/campus|campuses|branch|branches|building|how many/i],
+      "AU-JSC has six campuses: Juan Sumulong, Jose Abas Santos, Apolinario Mabini, Andres Bonifacio, Plaridel and Elisa Esguerra. See About, then Campuses or Map."],
+    [[/princip(a|u)l|principle|prinsipal|school head|head of (the )?(school|campus)|headmaster|headmistress|who('s| is) (the )?(head|in charge)|sino ang (head|namumuno)/i],
+      "The current principal is Aiza P. Ta\u00F1ada."],
+    [[/office hours|opening hours|business hours|what time.*(open|close)|oras ng|bukas ba|open ba|closing time/i],
+      ASK],
+    [[/registrar|guidance|cashier|clinic|library|principal|dean|office|admin/i],
+      "The Registrar's Office handles records like Form 137, SF10 and request letters. The Guidance Office also helps with Good Moral Certificates. For other offices, please contact the school.\n" + CONTACT],
+    [[/\bmap\b|where.*(school|campus|located|location|\bau\b|arellano|address)|saan.*(school|campus|arellano|paaralan|located)|location|directions?|how to get (to|there)|commute|find the school|papunta/i],
+      "Open About, then Map, to see the campus location. The mailing address is 2600 Legarda Street Sampaloc, Manila."],
+    [[/e-?mail address|email address|school e-?mail|your e-?mail|arellano e-?mail|e-?mail (of|the school)|what.*e-?mail/i],
+      "You can e-mail the school at info@arellano.edu.ph."],
+    [[/\baddress\b|mailing|street|legarda|sampaloc|manila/i],
+      "Mailing address: 2600 Legarda Street Sampaloc, Manila."],
+    [[/facebook|\bfb\b|instagram|\big\b|tiktok|social|twitter|@/i],
+      "Follow us on social media: @searchiefsgroupfour."],
+    [[/phone|telephone|landline|call|hotline|tawag|number/i],
+      "You can call 8-734-7371 to 79."],
+    [[/human|real person|staff|officer|talk to|speak to|complain|reklamo|concern|escalat|inquire|inquiry to the school/i],
+      "For concerns that need a staff member, please contact the school directly.\n" + CONTACT],
+    [[/contact|e-?mail|email|reach/i],
+      CONTACT],
+
+    /* ---- about the school ---- */
+    [[/founder|who (founded|started)|nagtatag|nagtayo|cayco|named after|why.*(named|name)|cayetano|chief justice/i],
+      "Arellano University was founded by educator Florentino Cayco Sr. It is named after Cayetano Arellano, the first Filipino Chief Justice."],
+    [[/history|kasaysayan|began|1938|1947|university status|world war|when.*(found|start|establish)/i],
+      "Arellano University began in 1938 as Arellano Law College. After World War II it reopened as Arellano Colleges, and on February 22, 1947 it became Arellano University."],
+    [[/\bmi+s+i?[oy]n\b|misyon/i, /\bvi+s+i?[oy]n\b|bisyon|visyon/i],
+      "Our mission: To provide equitable access to learning through relevant, innovative, industry-sensitive and environment-conscious academic programs and services.\n\nOur vision: To be a model institution of learning where relevant knowledge is acquired and skills are developed in response to the needs of the global community.", true],
+    [[/\bmi+s+i?[oy]n\b|misyon/i],
+      "Our mission: To provide equitable access to learning through relevant, innovative, industry-sensitive and environment-conscious academic programs and services."],
+    [[/\bvi+s+i?[oy]n\b|bisyon|visyon/i],
+      "Our vision: To be a model institution of learning where relevant knowledge is acquired and skills are developed in response to the needs of the global community."],
+    [[/core\s*values?|\bvalues?\b|competence|humility|integrity|equity|fortitude|stewardship/i],
+      "Our core values are Competence, Humility, Integrity, Equity, Fortitude and Stewardship."],
+    [[/hymn|himno|anthem|\bsong\b|kanta/i],
+      "The Arellano Hymn is under About, then Hymn."],
+    [[/tagline|motto|slogan|future successors|university of future/i],
+      "Our tagline is \u201CUniversity of Future Successors\u201D: a dynamic learning community committed to quality education, developing students' skills and preparing them for a successful future."],
+    [[/about (the )?(school|university|au|arellano)|tell me about|ano ang arellano|what is arellano|what is au|about us|\babout\b/i],
+      "Arellano University \u2013 Juan Sumulong Campus is a dynamic learning community committed to quality education. Open the About tab for the history, mission and vision, core values, hymn and campuses."],
+
+    /* ---- using the app ---- */
+    [[/(create|make|register|open).*(account)|account.*(create|register|make)|sign\s*up|new account|\bsignup\b/i],
+      "On the Welcome page, tap Sign up. Type your full name, e-mail and password, then confirm your password."],
+    [[/forgot|reset|lost.*password|nakalimutan|change.*password|password.*(reset|change|forgot)/i],
+      CLOUD ? "On the Sign in page, tap Forgot password and type your e-mail. We send you a reset link. Open it, choose a new password, then sign in."
+            : "On the Sign in page, tap Forgot password, type your e-mail and enter the code shown. Then choose a new password."],
+    [[/can'?t|cannot|unable|not (working|able)|error|problem|issue|bug|failed|hindi|ayaw/i, /sign|log|account|password|login/i],
+      "If you can't sign in, check your e-mail and password. No account yet? Tap Sign up first. Forgot your password? Tap Forgot password on the Sign in page.", true],
+    [[/remember me|stay (signed|logged)|keep me/i],
+      "Turn on Remember me on the Sign in page to stay signed in on that device."],
+    [[/sign\s*out|log\s*out|logout|labas/i],
+      "On Home, tap the Sign out button beside the bell."],
+    [[/sign\s*in|log\s*in|login|pasok/i],
+      "On the Welcome page, tap Sign in and type your e-mail and password. Turn on Remember me to stay signed in."],
+    [[/notif|bell|announcement/i],
+      "Tap the bell at the top of Home to see your notifications, like your enrollment update."],
+    [[/install|add to home|home screen|download|app store|play store|offline/i],
+      "Open the app link in your browser, then choose Add to Home Screen (iPhone: Share, then Add to Home Screen; Android: menu, then Install app)."],
+    [[/how.*(use|work)|use this app|guide|tutorial|navigate|features|bottom tabs/i],
+      "Use the tabs at the bottom: Home, About, Courses, Inquiries and SearChiefs (chat). Tap Enroll Now on Home to start enrollment."],
+    [[/inquir|faq|questions?/i],
+      "The Inquiries tab has step-by-step answers for Form 137, SF10, request letters, Good Moral and transfers. You can also ask me here."]
   ];
-  var GREET = /^\s*(hi+|hello+|hey+|good\s*(day|morning|afternoon|evening)|hola|yo|sup|kumusta)\b/i;
-  var FALLBACK = "I can help with Form 137, SF10, request letters, Good Moral Certificates, transfers, courses, enrollment and campuses. Try one of those, Chief!";
+  var GREET = /^\s*(hi+|hello+|hey+|good\s*(day|morning|afternoon|evening)|hola|yo|sup|kumusta|musta|magandang\s*(umaga|hapon|gabi|araw))\b/i;
+  var FALLBACK = "I'm not sure about that yet, Chief. Try asking about Form 137, SF10, Good Moral, transfers, enrollment, courses or campuses. Need a person? Call 8-734-7371 to 79.";
+
 
   function drawChat() {
     var log = $('ch-log');
@@ -1239,7 +1389,13 @@ a.iq-i:active { transform: scale(.99); }
     var first = state.msgs.filter(function (m) { return m.who === 'bot'; }).length === 0;
     var greet = GREET.test(q);
     var ans = null;
-    for (var i = 0; i < KB.length; i++) { if (KB[i][0].test(q)) { ans = KB[i][1]; break; } }
+    var best = 0;
+    for (var i = 0; i < KB.length; i++) {
+      var pats = KB[i][0], sc = 0;
+      for (var k = 0; k < pats.length; k++) if (pats[k].test(q)) sc++;
+      if (KB[i][2] && sc < pats.length) sc = 0; /* a third item of true means every pattern must match */
+      if (sc > best) { best = sc; ans = KB[i][1]; }
+    }
     if (first) out.push({ who: 'bot', text: WELCOME, pre: true });
     if (ans) out.push({ who: 'bot', text: ans });
     else if (!greet) out.push({ who: 'bot', text: FALLBACK });
