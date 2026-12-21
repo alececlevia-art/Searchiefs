@@ -3,8 +3,6 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="apple-touch-icon" sizes="180x180" href="https://alececlevia-art.github.io/Searchiefs/searchiefs-icon-180.png">
-  <meta name="apple-mobile-web-app-capable" content="yes">
 <title>SearChiefs App</title>
 <meta name="claude:search" content="A clickable phone-shaped mock-up of a school app for Arellano University, Juan Sumulong Campus. Tap through sign up and sign in, a home page with notifications, About pages (history, mission and vision, core values, hymn, campuses, map), courses, an enrollment form with a thank-you page, an Inquiries list with five answer pages, and a SearChiefs chat. Blue and white mobile design with a robot mascot.">
 <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700;800&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
@@ -235,8 +233,8 @@ svg { display: block; }
 .cv img { display: block; flex: none; }
 .hy-box { position: absolute; left: calc(var(--u)*(73)); top: calc(var(--u)*(143)); width: calc(var(--u)*(846)); height: calc(var(--u)*(1082)); border: calc(var(--u)*(2)) solid #A9A9A9; border-radius: calc(var(--u)*(14)); }
 .hy-box h2 { position: absolute; left: 0; right: 0; top: calc(var(--u)*(37)); text-align: center; font-family: var(--fo); font-weight: 700; font-size: calc(var(--u)*(76)); line-height: 1.2368; color: #000; }
-.hy-t { position: absolute; left: calc(var(--u)*(42)); right: calc(var(--u)*(42)); top: calc(var(--u)*(170)); bottom: calc(var(--u)*(40)); width: auto; margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent; outline: 0; resize: none; overflow-y: auto; font-family: var(--fl); font-weight: 400; font-size: calc(var(--u)*(40)); line-height: 1.0925; color: #000; }
-.hy-t::placeholder { color: #8A8A8A; font-style: italic; opacity: 1; }
+.hy-t { position: absolute; left: calc(var(--u)*(42)); right: calc(var(--u)*(42)); top: calc(var(--u)*(170)); bottom: calc(var(--u)*(40)); width: auto; margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent; outline: 0; overflow-y: auto; white-space: pre-line; font-family: var(--fl); font-weight: 400; font-size: calc(var(--u)*(40)); line-height: 1.0925; color: #000; -webkit-user-select: none; user-select: none; }
+.hy-t.empty { color: #8A8A8A; font-style: italic; }
 .cp { position: absolute; width: calc(var(--u)*(415)); height: calc(var(--u)*(287)); border-radius: calc(var(--u)*(30)); overflow: hidden; display: block; transition: transform .12s ease; }
 .cp:active { transform: scale(.98); }
 .cp img { display: block; width: 100%; height: 100%; object-fit: cover; }
@@ -346,6 +344,9 @@ a.iq-i:active { transform: scale(.99); }
 .vf-hint[hidden] { display: none; }
 .so { position: absolute; left: calc(var(--u)*(668)); top: calc(var(--u)*(67)); width: calc(var(--u)*(214)); height: calc(var(--u)*(86)); border-radius: calc(var(--u)*(30)); background: rgba(255,255,255,.16); border: calc(var(--u)*(3)) solid rgba(255,255,255,.85); color: #fff; font-family: var(--fl); font-weight: 600; font-size: calc(var(--u)*(36)); line-height: 1; display: flex; align-items: center; justify-content: center; z-index: 2; cursor: pointer; padding: 0; }
 .so:active { background: rgba(255,255,255,.3); }
+
+#s-verify.cloud .fld { display: none; }
+#s-verify.cloud .vf-hint { top: calc(var(--u)*(925)); }
 
 </style>
 </head>
@@ -625,8 +626,9 @@ a.iq-i:active { transform: scale(.99); }
   <div class="bd"><section class="card" style="height:calc(var(--u)*(1382))">
     <a class="crumb" href="#about"><svg aria-hidden="true"><use href="#i-back"/></svg><span data-fit="cr" style="--fs:calc(var(--u)*(54))">Hymn</span></a>
     <div class="hy-box"><h2 data-fit="hyh" data-w="495" style="--fs:calc(var(--u)*(76))">Arellano Hymn</h2>
-      <!-- The hymn lyrics are not typed in here. Paste them between the textarea tags below, or tap the box in the app and paste. -->
-      <textarea class="hy-t" id="hymn-in" aria-label="Hymn lyrics" placeholder="Hymn lyrics go here. Tap this box and paste them in." spellcheck="false"></textarea></div>
+      <!-- Read-only. The lyrics are read from the file hymn.txt that sits next to index.html (or from the hidden block below). -->
+      <div class="hy-t" id="hymn-in" role="document" aria-label="Arellano Hymn lyrics" tabindex="0"></div>
+      <script type="text/plain" id="hymn-src"></script></div>
   </section></div>
 </main>
 
@@ -923,7 +925,72 @@ a.iq-i:active { transform: scale(.99); }
     var hits = Object.keys(all).filter(function (k) { return String(all[k].name || '').trim().toLowerCase() === key; });
     return hits.length === 1 ? all[hits[0]] : null;
   }
+  /* ===== Cloud accounts: Firebase Authentication over its REST API (no SDK). Used only when a key is set. ===== */
+  var FIREBASE_API_KEY = 'AIzaSyBCEIv4XvMWCggPNCCKfAe5aYUzMt0eC0w', CLOUD = !!FIREBASE_API_KEY;
+  var CK = 'searchiefs.cloud.v1', IDT = 'https://identitytoolkit.googleapis.com/v1/accounts:';
+  function fbCall(url, body, asForm) {
+    var opt = { method: 'POST' };
+    if (asForm) opt.body = new URLSearchParams(body).toString(), opt.headers = { 'Content-Type': 'application/x-www-form-urlencoded' };
+    else opt.body = JSON.stringify(body), opt.headers = { 'Content-Type': 'application/json' };
+    return fetch(url + '?key=' + encodeURIComponent(FIREBASE_API_KEY), opt).then(function (r) {
+      return r.json().then(function (j) { return { ok: r.ok, j: j }; }, function () { return { ok: r.ok, j: {} }; });
+    }, function () { var e = new Error('NETWORK'); e.code = 'NETWORK'; throw e; }).then(function (x) {
+      if (!x.ok) {
+        var m = String((x.j && x.j.error && x.j.error.message) || 'UNKNOWN'), e = new Error(m);
+        e.code = m.split(/[\s:]/)[0]; e.raw = m; throw e;
+      }
+      return x.j;
+    });
+  }
+  function fbMsg(e, mode) {
+    var c = e && e.code, raw = String((e && e.raw) || '');
+    if (c === 'NETWORK') return 'No internet connection. Please try again.';
+    if (c === 'EMAIL_EXISTS') return 'That e-mail already has an account. Sign in.';
+    if (c === 'INVALID_EMAIL') return 'Please type a valid e-mail address.';
+    if (c === 'WEAK_PASSWORD') return 'Password needs at least 6 characters.';
+    if (c === 'OPERATION_NOT_ALLOWED' || c === 'PASSWORD_LOGIN_DISABLED') return 'Sign-up is not switched on yet. Turn on Email/Password in Firebase.';
+    if (c === 'TOO_MANY_ATTEMPTS_TRY_LATER') return 'Too many tries. Please wait a few minutes and try again.';
+    if (c === 'EMAIL_NOT_FOUND') return mode === 'reset' ? 'No account found for that e-mail.' : 'No account found for that e-mail. Sign up first.';
+    if (c === 'INVALID_PASSWORD' || c === 'INVALID_LOGIN_CREDENTIALS') return 'No account matches that e-mail and password. Check them, or sign up first.';
+    if (c === 'USER_DISABLED') return 'This account has been turned off.';
+    if (/API key/i.test(raw)) return "The app's Firebase key is not valid.";
+    if (/blocked/i.test(raw) || c === 'PERMISSION_DENIED') return "Firebase blocked this website. Add it to the key's allowed websites.";
+    return 'Something went wrong. Please try again.';
+  }
+  function cloudSess() {
+    var raw = rd('localStorage', CK) || rd('sessionStorage', CK);
+    if (!raw) return null;
+    try { var s = JSON.parse(raw); return s && s.uid && s.email ? s : null; } catch (e) { return null; }
+  }
+  function startCloud(s, remember) {
+    rm('localStorage', CK); rm('sessionStorage', CK);
+    return wr(remember ? 'localStorage' : 'sessionStorage', CK, JSON.stringify(s));
+  }
+  var lastCheck = 0;
+  function checkCloud() {
+    var s = cloudSess(); if (!CLOUD || !s || !s.refresh) return;
+    lastCheck = Date.now();
+    fbCall('https://securetoken.googleapis.com/v1/token', { grant_type: 'refresh_token', refresh_token: s.refresh }, true).then(function (j) {
+      var cur = cloudSess();
+      if (cur && cur.uid === s.uid && j.refresh_token && j.refresh_token !== cur.refresh) {
+        cur.refresh = j.refresh_token; wr(rd('localStorage', CK) ? 'localStorage' : 'sessionStorage', CK, JSON.stringify(cur));
+      }
+    }, function (e) {
+      if (/^(TOKEN_EXPIRED|USER_DISABLED|USER_NOT_FOUND|INVALID_REFRESH_TOKEN|MISSING_REFRESH_TOKEN)$/.test(e.code)) { signOut(); toast('Please sign in again.'); }
+    });
+  }
+  function cloudMail(mail) { return fbCall(IDT + 'sendOobCode', { requestType: 'PASSWORD_RESET', email: mail }); }
+  function linkHint() {
+    var p = $('vf-hint');
+    p.textContent = 'We sent a password reset link to ' + reset.email + '. Open it, choose a new password, then sign in here.';
+    p.hidden = false;
+  }
+
   function getSession() {
+    if (CLOUD) {
+      var cs = cloudSess();
+      return cs ? { name: cs.name, email: cs.email, uid: cs.uid, enrolled: rd('localStorage', 'searchiefs.enrolled.' + cs.uid) === '1' } : null;
+    }
     var id = rd('localStorage', SK) || rd('sessionStorage', SK);
     return id ? (loadAcc()[id] || null) : null;
   }
@@ -933,6 +1000,7 @@ a.iq-i:active { transform: scale(.99); }
   }
   function markEnrolled() {
     var u = getSession(); if (!u) return;
+    if (CLOUD) { wr('localStorage', 'searchiefs.enrolled.' + u.uid, '1'); return; }
     var all = loadAcc(); if (all[u.email]) { all[u.email].enrolled = true; saveAcc(all); }
   }
   function hex(buf) { return Array.prototype.map.call(new Uint8Array(buf), function (b) { return ('0' + b.toString(16)).slice(-2); }).join(''); }
@@ -964,7 +1032,7 @@ a.iq-i:active { transform: scale(.99); }
     p.hidden = false;
   }
   function signOut() {
-    rm('localStorage', SK); rm('sessionStorage', SK);
+    rm('localStorage', SK); rm('sessionStorage', SK); rm('localStorage', CK); rm('sessionStorage', CK);
     state.msgs = []; pending.forEach(clearTimeout); pending = [];
     ['f-signin', 'f-signup', 'f-forgot', 'f-verify', 'f-newcred', 'f-enroll'].forEach(function (id) { $(id).reset(); });
     syncFields();
@@ -982,6 +1050,18 @@ a.iq-i:active { transform: scale(.99); }
     if (!validMail(mail)) return fail('su-err', 'Please type a valid e-mail address.', 'su-mail');
     if (pw.length < 6) return fail('su-err', 'Password needs at least 6 characters.', 'su-pw');
     if (pw !== pw2) return fail('su-err', 'The passwords do not match.', 'su-pw2');
+    if (CLOUD) {
+      busy = true;
+      fbCall(IDT + 'signUp', { email: mail, password: pw, returnSecureToken: true }).then(function (j) {
+        var s = { uid: j.localId, email: mail, name: name, refresh: j.refreshToken };
+        return fbCall(IDT + 'update', { idToken: j.idToken, displayName: name, returnSecureToken: false }).then(null, function () {}).then(function () { return s; });
+      }).then(function (s) {
+        if (!startCloud(s, true)) return fail('su-err', "Account created, but this browser can't keep you signed in. Try Sign in.");
+        $('f-signup').reset(); syncFields(); busy = false;
+        location.hash = 'signing-in';
+      }, function (e) { fail('su-err', fbMsg(e), e.code === 'EMAIL_EXISTS' ? 'su-mail' : null); });
+      return;
+    }
     if (loadAcc()[mail]) return fail('su-err', 'That e-mail already has an account. Sign in.', 'su-mail');
     busy = true;
     var salt = randHex(16), alg = canPbkdf2() ? 'pbkdf2' : 'basic';
@@ -1000,6 +1080,18 @@ a.iq-i:active { transform: scale(.99); }
     var u = $('si-user').value.trim(), pw = $('si-pass').value;
     if (!u) return fail('si-err', 'Type your username or e-mail.', 'si-user');
     if (!pw) return fail('si-err', 'Type your password.', 'si-pass');
+    if (CLOUD) {
+      var cm = normMail(u);
+      if (!validMail(cm)) return fail('si-err', 'Please sign in with your e-mail address.', 'si-user');
+      busy = true;
+      fbCall(IDT + 'signInWithPassword', { email: cm, password: pw, returnSecureToken: true }).then(function (j) {
+        var em = j.email || cm, s = { uid: j.localId, email: em, name: j.displayName || em.split('@')[0], refresh: j.refreshToken };
+        if (!startCloud(s, $('remember').getAttribute('aria-pressed') === 'true')) return fail('si-err', "This browser can't keep you signed in.");
+        $('f-signin').reset(); busy = false;
+        location.hash = 'signing-in';
+      }, function (e) { fail('si-err', fbMsg(e), 'si-pass'); });
+      return;
+    }
     var acc = findAcc(u);
     if (!acc) return fail('si-err', Object.keys(loadAcc()).length ? 'No account with that username. Sign up first.' : 'No account found yet. Please sign up first.', 'si-user');
     busy = true;
@@ -1015,6 +1107,15 @@ a.iq-i:active { transform: scale(.99); }
     e.preventDefault();
     var mail = normMail($('fp-mail').value);
     if (!validMail(mail)) return fail('fp-err', 'Please type a valid e-mail address.', 'fp-mail');
+    if (CLOUD) {
+      if (busy) return;
+      busy = true;
+      cloudMail(mail).then(function () {
+        reset = { email: mail, cloud: true, ok: false }; busy = false; linkHint();
+        location.hash = 'verify';
+      }, function (e) { fail('fp-err', fbMsg(e, 'reset'), 'fp-mail'); });
+      return;
+    }
     if (!loadAcc()[mail]) return fail('fp-err', 'No account found for that e-mail.', 'fp-mail');
     reset = { email: mail, code: newCode(), ok: false };
     $('vf-code').value = '';
@@ -1024,12 +1125,14 @@ a.iq-i:active { transform: scale(.99); }
   $('f-verify').addEventListener('submit', function (e) {
     e.preventDefault();
     if (!reset) { location.hash = 'forgot-password'; return; }
+    if (reset.cloud) { reset = null; $('f-forgot').reset(); location.hash = 'sign-in'; return; }
     if ($('vf-code').value.trim() !== reset.code) return fail('vf-err', "That code isn't right.", 'vf-code');
     reset.ok = true;
     location.hash = 'new-credentials';
   });
   $('resend').addEventListener('click', function () {
     if (!reset) return;
+    if (reset.cloud) { cloudMail(reset.email).then(function () { toast('We sent the link again.'); }, function (e) { ferr('vf-err', fbMsg(e, 'reset')); }); return; }
     reset.code = newCode(); reset.ok = false; $('vf-code').value = ''; showCode();
     toast('A new code is ready below.');
   });
@@ -1062,9 +1165,34 @@ a.iq-i:active { transform: scale(.99); }
     location.hash = 'enroll-thanks'; /* demo only: nothing is sent anywhere */
   });
 
-  /* Hymn page: the lyrics are pasted in by the owner and kept in this browser */
-  try { var saved = localStorage.getItem('searchiefs-hymn'); if (saved && !$('hymn-in').value) $('hymn-in').value = saved; } catch (e) {}
-  $('hymn-in').addEventListener('input', function () { try { localStorage.setItem('searchiefs-hymn', this.value); } catch (e) {} });
+  if (CLOUD) {
+    $('s-verify').classList.add('cloud');
+    $('s-verify').querySelector('.sub').textContent = 'Open the link we sent to your e-mail';
+    $('f-verify').querySelector('button[type=submit]').textContent = 'Sign in';
+    $('resend').previousSibling.textContent = "Didn't get the e-mail? ";
+    $('resend').textContent = 'Send again';
+    var siu = $('si-user'); siu.placeholder = 'E-mail'; siu.setAttribute('aria-label', 'E-mail'); siu.setAttribute('autocomplete', 'email'); siu.setAttribute('inputmode', 'email'); siu.setAttribute('autocapitalize', 'none');
+    checkCloud();
+    document.addEventListener('visibilitychange', function () { if (!document.hidden && Date.now() - lastCheck > 300000) checkCloud(); });
+  }
+
+  /* Hymn page: read-only. Text comes from hymn.txt (next to index.html) or the hidden #hymn-src block. */
+  (function () {
+    var box = $('hymn-in'), src = $('hymn-src');
+    function show(t) {
+      t = (t || '').replace(/\r\n?/g, '\n').trim();
+      box.textContent = t || 'The hymn will appear here.';
+      box.classList.toggle('empty', !t);
+    }
+    show(src ? src.textContent : '');
+    if (box.classList.contains('empty') && location.protocol !== 'file:') {
+      try {
+        fetch('hymn.txt', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.text() : ''; })
+          .then(function (t) { if (t && !/^\s*</.test(t)) show(t); }).catch(function () {});
+      } catch (e) {}
+    }
+    try { localStorage.removeItem('searchiefs-hymn'); } catch (e) {}
+  })();
 
   /* SearChiefs chat: a small keyword helper that answers from the school's FAQ */
   var WELCOME = "Welcome to SearChiefs! I'm\nhere to help you with your\ninquiries about Arellano\nUniversity \u2013 Juan Sumulong\nCampus. What would you like\nto know today?";
