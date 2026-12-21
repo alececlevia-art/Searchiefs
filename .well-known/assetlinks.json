@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "io.github.alececlevia_art.twa",
+      "sha256_cert_fingerprints": [
+        "DA:36:0E:28:4F:AB:3F:8F:5A:D4:63:FE:D0:AE:5F:5B:B3:B1:F6:CC:35:19:D2:E2:89:5A:1F:AB:20:44:54:EB"
+      ]
+    }
+  }
+]
