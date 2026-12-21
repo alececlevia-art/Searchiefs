@@ -919,8 +919,6 @@ const db = firebase.firestore();
   document.addEventListener('change', function (e) { var f = e.target.closest && e.target.closest('.su-f'); if (f) f.classList.toggle('filled', !!e.target.value); });
 
  
- 
-  go('f-verify', 'new-credentials');
   // Firebase Sign Up
 $('f-signup').addEventListener('submit', async function (e) {
   e.preventDefault();
@@ -959,7 +957,7 @@ $('f-signup').addEventListener('submit', async function (e) {
     toast(error.message);
   }
 });
-  go('f-newcred', 'password-updated');
+ 
   $('remember').addEventListener('click', function () {
     this.setAttribute('aria-pressed', this.getAttribute('aria-pressed') === 'true' ? 'false' : 'true');
   });
